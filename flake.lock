@@ -317,11 +317,11 @@
         "nixpkgs-unstable": "nixpkgs-unstable"
       },
       "locked": {
-        "lastModified": 1787311804,
-        "narHash": "sha256-ynOqkHmsK8tCT0p9NloCLF/GRx8rdC9TS3gc1wNPcw4=",
+        "lastModified": 1797098040,
+        "narHash": "sha256-nlz8iv4FnPMkC99fXNoRRNysnLIHkUoKyDHq6sjl7Lc=",
         "owner": "schemalabz",
         "repo": "opencouncil-tasks",
-        "rev": "c85181754633f9a0122e20041a1eeec23223ebfe",
+        "rev": "a3a16145e6d2dce3af8735d0eb859a5a70fdf504",
         "type": "github"
       },
       "original": {
@@ -336,11 +336,11 @@
         "nixpkgs": "nixpkgs_7"
       },
       "locked": {
-        "lastModified": 1794325485,
-        "narHash": "sha256-4VFxckHkR2YC1Q8Jf2+IHKhRbXekStJrAtxBULJ+LSk=",
+        "lastModified": 1797096122,
+        "narHash": "sha256-i6L6dVNcQ0L3RCpXpLvTLuBhNQ7QsVjkl/P0+BGgqhg=",
         "owner": "schemalabz",
         "repo": "pr-previews",
-        "rev": "c4b51e944d66bd4f7b96fae3c87a0c8927513c75",
+        "rev": "e7e550708a9aa23f5421effa2cd8ad849138b505",
         "type": "github"
       },
       "original": {

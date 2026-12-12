@@ -232,7 +232,7 @@ in {
     gatewayPort = mkOption {
       type = types.int;
       default = 8400;
-      description = "Port for the OpenClaw gateway HTTP/WebSocket API (localhost only). Kept outside the 3000-4999 range used by opencouncil/tasks PR previews to avoid collisions.";
+      description = "Port for the OpenClaw gateway HTTP/WebSocket API (localhost only). The default lies inside the opencouncil preview range (3001-12999, port 3000 + PR number) and collides at opencouncil PR #5400; the pr-previews module cannot check ports it does not manage.";
     };
 
     controlUiOrigins = mkOption {
