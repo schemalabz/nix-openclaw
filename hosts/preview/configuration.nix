@@ -8,6 +8,20 @@
 
 let
   healthPort = 9101;
+
+  # The app and the task server read the same variables for their storage. Only
+  # a build with this file can read an address with the bucket in the path.
+  previewStorage = {
+    enable = true;
+    variables = {
+      endpoint = "DO_SPACES_ENDPOINT";
+      bucket = "DO_SPACES_BUCKET";
+      accessKey = "DO_SPACES_KEY";
+      secretKey = "DO_SPACES_SECRET";
+    };
+    environment.DO_SPACES_PATH_STYLE = "true";
+    supported = _: _: ''test -e "$store_path/shared-storage"'';
+  };
 in
 {
   networking.hostName = "opencouncil-preview";
@@ -24,6 +38,12 @@ in
     # Continuity: the CI deploy key lives in this home's .ssh/authorized_keys
     # (sshd resolves it relative to the user's home).
     homeDir = "/var/lib/opencouncil-previews";
+    # Uploads of the previews: 5 GB for all of them, 8 GB with the label
+    # preview-large-files (the defaults of the module).
+    storage = {
+      enable = true;
+      host = "storage.opencouncil.dev";
+    };
     projects = {
       opencouncil = lib.mkMerge [
         opencouncil.previews.opencouncil
@@ -33,11 +53,30 @@ in
             domain = "tasks.opencouncil.dev";
             envFile = "/var/lib/opencouncil-tasks-previews/.env";
           };
+          storage = previewStorage // {
+            # An app preview uses the bucket of its linked tasks preview, as
+            # both use one bucket in production. The createHook of the app
+            # writes the link to .env.local after this runs, so the first
+            # deploy reads the PR body, with the same pattern.
+            shareWith = pkgs: ctx: ''
+              if [ -f "$pr_dir/.env.local" ]; then
+                tasks_pr=$(${pkgs.gnugrep}/bin/grep -oP '^TASK_API_URL=https://pr-\K\d+(?=\.tasks\.)' "$pr_dir/.env.local" || true)
+              else
+                tasks_pr=$(${pkgs.curl}/bin/curl -sf "https://api.github.com/repos/${ctx.cfg.settings.githubRepo}/pulls/$pr_num" \
+                  | ${pkgs.jq}/bin/jq -r '.body // ""' \
+                  | ${pkgs.gnugrep}/bin/grep -oP '<!--\s*preview-link:\s*tasks=\K\d+' || true)
+              fi
+              if [ -n "$tasks_pr" ]; then echo "opencouncil-tasks-pr-$tasks_pr"; fi
+            '';
+          };
         }
       ];
       opencouncil-tasks = lib.mkMerge [
         opencouncil-tasks.previews.opencouncil-tasks
-        { envFile = "/var/lib/opencouncil-tasks-previews/.env"; }
+        {
+          envFile = "/var/lib/opencouncil-tasks-previews/.env";
+          storage = previewStorage;
+        }
       ];
       notis = lib.mkMerge [
         opencouncil.previews.notis
